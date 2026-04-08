@@ -61,7 +61,7 @@ public class AdminDashboard extends JFrame {
         topNavbar.add(brand);
 
         String[] btnNames = {
-            "Home", "Analytics", "Alerts", "Certificate", "Stock", "+Donor", "Search", "Roster", "Edit", "Delete", "Requests", "Camps", "Logout"
+            "Home", "Analytics", "Alerts", "Broadcast", "Matrix", "Screener", "Certificate", "Stock", "+Donor", "Search", "Roster", "Edit", "Delete", "Requests", "Camps", "Logout"
         };
 
         // --- Content Panel ---
@@ -73,6 +73,9 @@ public class AdminDashboard extends JFrame {
         contentPanel.add(createHomePanel(), "Home");
         contentPanel.add(new AnalyticsForm(), "Analytics");
         contentPanel.add(new EmergencyAlertsForm(), "Alerts");
+        contentPanel.add(new CampaignBroadcasterForm(), "Broadcast");
+        contentPanel.add(new CrossMatchSimulatorForm(), "Matrix");
+        contentPanel.add(new MedicalScreenerForm(), "Screener");
         contentPanel.add(new DonorRewardForm(), "Certificate");
         contentPanel.add(new BloodStockForm(), "Stock");
         contentPanel.add(new AddDonorForm(), "+Donor");
@@ -149,7 +152,7 @@ public class AdminDashboard extends JFrame {
         title.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         topContainer.add(title);
 
-        barChartPanel = new UIUtils.BarChartPanel("Admin Analytics: New Registrations (Monthly)");
+        barChartPanel = new UIUtils.BarChartPanel("Available Donors by Blood Group");
         barChartPanel.setPreferredSize(new Dimension(800, 180));
         barChartPanel.setMaximumSize(new Dimension(800, 180));
         topContainer.add(barChartPanel);
@@ -246,13 +249,16 @@ public class AdminDashboard extends JFrame {
                 });
             }
 
-            // Populate BarChart (Mock data based on distribution, this will animate beautifully)
-            barChartPanel.addData("Jan", 120);
-            barChartPanel.addData("Feb", 150);
-            barChartPanel.addData("Mar", 180);
-            barChartPanel.addData("Apr", 210);
-            barChartPanel.addData("May", 190);
-            barChartPanel.addData("Jun", 250);
+            // Populate BarChart using actual data
+            ResultSet rsChart = con.createStatement().executeQuery("SELECT blood_group, COUNT(*) as count FROM donors GROUP BY blood_group");
+            boolean hasChart = false;
+            while(rsChart.next()) {
+                hasChart = true;
+                barChartPanel.addData(rsChart.getString("blood_group"), rsChart.getInt("count"));
+            }
+            if(!hasChart) {
+                barChartPanel.addData("No Data", 0);
+            }
 
         } catch (Exception e) {
             e.printStackTrace();

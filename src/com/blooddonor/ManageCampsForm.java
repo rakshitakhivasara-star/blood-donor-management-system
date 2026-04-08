@@ -122,6 +122,10 @@ public class ManageCampsForm extends JPanel {
     private void loadCamps() {
         tableModel.setRowCount(0);
         try (Connection con = DBConnection.getConnection()) {
+            con.createStatement().executeUpdate("UPDATE camps SET status = 'Completed' WHERE camp_date < CURRENT_DATE");
+            con.createStatement().executeUpdate("UPDATE camps SET status = 'Active' WHERE camp_date = CURRENT_DATE");
+            con.createStatement().executeUpdate("UPDATE camps SET status = 'Upcoming' WHERE camp_date > CURRENT_DATE");
+            
             ResultSet rs = con.createStatement().executeQuery("SELECT * FROM camps ORDER BY camp_date ASC");
             while (rs.next()) {
                 tableModel.addRow(new Object[]{

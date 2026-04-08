@@ -36,7 +36,7 @@ public class AnalyticsForm extends JPanel {
         UIUtils.CardPanel card2 = new UIUtils.CardPanel();
         card2.setLayout(new BorderLayout());
         card2.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        cityChart = new UIUtils.PieChartPanel("Donors by Demographics (Mock Engine)");
+        cityChart = new UIUtils.PieChartPanel("Donors by Gender");
         card2.add(cityChart, BorderLayout.CENTER);
         chartsPanel.add(card2);
 
@@ -64,12 +64,8 @@ public class AnalyticsForm extends JPanel {
                 i++;
             }
             if(!hasData) {
-                // Mock data if empty
-                bloodGroupChart.addData("O+", 35, palette[0]);
-                bloodGroupChart.addData("A+", 25, palette[1]);
-                bloodGroupChart.addData("B+", 20, palette[2]);
-                bloodGroupChart.addData("AB+", 10, palette[3]);
-                bloodGroupChart.addData("O-", 10, palette[4]);
+                // Empty state
+                bloodGroupChart.addData("No Data", 1, palette[0]);
             }
 
             // query for demographics
@@ -82,10 +78,8 @@ public class AnalyticsForm extends JPanel {
                 i++;
             }
             if(!hasData) {
-                // Mock data
-                cityChart.addData("Male", 60, palette[3]);
-                cityChart.addData("Female", 38, palette[4]);
-                cityChart.addData("Other", 2, palette[5]);
+                // Empty state
+                cityChart.addData("No Data", 1, palette[3]);
             }
             
         } catch (Exception e) {

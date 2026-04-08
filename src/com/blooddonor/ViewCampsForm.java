@@ -54,6 +54,10 @@ public class ViewCampsForm extends JPanel {
         model.setRowCount(0);
         try {
             Connection con = DBConnection.getConnection();
+            con.createStatement().executeUpdate("UPDATE camps SET status = 'Completed' WHERE camp_date < CURRENT_DATE");
+            con.createStatement().executeUpdate("UPDATE camps SET status = 'Active' WHERE camp_date = CURRENT_DATE");
+            con.createStatement().executeUpdate("UPDATE camps SET status = 'Upcoming' WHERE camp_date > CURRENT_DATE");
+            
             String query = "SELECT * FROM camps ORDER BY camp_date ASC";
             ResultSet rs = con.createStatement().executeQuery(query);
 

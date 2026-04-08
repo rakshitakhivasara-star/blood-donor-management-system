@@ -2,6 +2,8 @@ package com.blooddonor;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.sql.Connection;
 import java.sql.ResultSet;
 
@@ -44,6 +46,21 @@ public class BloodStockForm extends JPanel {
         add(gridPanel, BorderLayout.CENTER);
 
         loadStock();
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                loadStock();
+            }
+        });
+
+        // Live Auto-Sync every 5 seconds
+        Timer autoSyncTimer = new Timer(5000, e -> {
+            if (isShowing()) {
+                loadStock();
+            }
+        });
+        autoSyncTimer.start();
     }
 
     private void loadStock() {

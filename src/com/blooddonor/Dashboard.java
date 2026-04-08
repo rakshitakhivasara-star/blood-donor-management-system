@@ -59,7 +59,7 @@ public class Dashboard extends JFrame {
         topNavbar.add(brand);
 
         String[] btnNames = {
-            "Home", "Emergency Alerts", "Donor Certificate", "Search", "Request", "Register", "Camps", "Logout"
+            "Home", "Emergency Alerts", "Donor Certificate", "Matrix", "Screener", "Search", "Request", "Register", "Camps", "Logout"
         };
 
         // --- Content Panel ---
@@ -71,6 +71,8 @@ public class Dashboard extends JFrame {
         contentPanel.add(createHomePanel(), "Home");
         contentPanel.add(new EmergencyAlertsForm(), "Emergency Alerts");
         contentPanel.add(new DonorRewardForm(), "Donor Certificate");
+        contentPanel.add(new CrossMatchSimulatorForm(), "Matrix");
+        contentPanel.add(new MedicalScreenerForm(), "Screener");
         contentPanel.add(new SearchDonorForm(), "Search");
         contentPanel.add(new BloodRequestForm(), "Request");
         contentPanel.add(new RegisterDonorForm(), "Register");
@@ -239,16 +241,16 @@ public class Dashboard extends JFrame {
                 });
             }
 
-            // Populate BarChart (Mock data based on distribution, this will animate beautifully)
-            barChartPanel.addData("A+", 45);
-            barChartPanel.addData("A-", 15);
-            barChartPanel.addData("B+", 60);
-            barChartPanel.addData("B-", 20);
-            barChartPanel.addData("O+", 80);
-            barChartPanel.addData("O-", 25);
-            barChartPanel.addData("AB+", 30);
-            barChartPanel.addData("AB-", 10);
-
+            // Populate BarChart using actual data
+            ResultSet rsChart = con.createStatement().executeQuery("SELECT blood_group, COUNT(*) as count FROM donors GROUP BY blood_group");
+            boolean hasChart = false;
+            while(rsChart.next()) {
+                hasChart = true;
+                barChartPanel.addData(rsChart.getString("blood_group"), rsChart.getInt("count"));
+            }
+            if(!hasChart) {
+                barChartPanel.addData("No Data", 0);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }

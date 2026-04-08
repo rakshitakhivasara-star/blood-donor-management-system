@@ -2,6 +2,8 @@ package com.blooddonor;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.sql.Connection;
 import java.sql.ResultSet;
 
@@ -43,6 +45,21 @@ public class EmergencyAlertsForm extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
 
         loadAlerts();
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                loadAlerts();
+            }
+        });
+
+        // Live Auto-Sync every 5 seconds
+        Timer autoSyncTimer = new Timer(5000, e -> {
+            if (isShowing()) {
+                loadAlerts();
+            }
+        });
+        autoSyncTimer.start();
     }
 
     private void loadAlerts() {
@@ -60,6 +77,7 @@ public class EmergencyAlertsForm extends JPanel {
                 String group = rs.getString("blood_group");
                 String city = rs.getString("city");
                 String urgency = rs.getString("urgency");
+                String contact = rs.getString("contact");
                 
                 Color pulseColor = "Critical".equalsIgnoreCase(urgency) ? UIUtils.PRIMARY_COLOR : UIUtils.SECONDARY_COLOR;
                 
@@ -73,7 +91,10 @@ public class EmergencyAlertsForm extends JPanel {
                 lblDetails.setForeground(UIUtils.TEXT_DARK);
                 card.add(lblDetails, BorderLayout.CENTER);
                 
-                JButton btnAction = new UIUtils.RoundedButton("Action", UIUtils.PRIMARY_COLOR, UIUtils.PRIMARY_DARK);
+                JButton btnAction = new UIUtils.RoundedButton("View Contact", UIUtils.PRIMARY_COLOR, UIUtils.PRIMARY_DARK);
+                btnAction.addActionListener(e -> {
+                    JOptionPane.showMessageDialog(this, "Emergency Contact for " + patient + ":\n" + contact, "Contact Info", JOptionPane.INFORMATION_MESSAGE);
+                });
                 card.add(btnAction, BorderLayout.EAST);
                 
                 alertsContainer.add(card);
@@ -81,10 +102,14 @@ public class EmergencyAlertsForm extends JPanel {
             }
             
             if (!found) {
-                // Mock elements to show functionality
-                alertsContainer.add(createMockAlert("Rajesh Kumar", "O-", "Mumbai", "Critical"));
-                alertsContainer.add(Box.createVerticalStrut(20));
-                alertsContainer.add(createMockAlert("Aarav City Hospital", "B+", "Delhi", "High"));
+                JLabel lblNoAlerts = new JLabel("Currently, there are no emergency blood requests.");
+                lblNoAlerts.setFont(UIUtils.FONT_SUBTITLE);
+                lblNoAlerts.setForeground(UIUtils.TEXT_LIGHT);
+                // Center horizontally
+                lblNoAlerts.setAlignmentX(Component.CENTER_ALIGNMENT);
+                
+                alertsContainer.add(Box.createVerticalStrut(50));
+                alertsContainer.add(lblNoAlerts);
             }
             
         } catch (Exception e) {
@@ -92,27 +117,5 @@ public class EmergencyAlertsForm extends JPanel {
         }
         alertsContainer.revalidate();
         alertsContainer.repaint();
-    }
-    
-    private JPanel createMockAlert(String patient, String group, String city, String urgency) {
-        Color pulseColor = "Critical".equalsIgnoreCase(urgency) ? UIUtils.PRIMARY_COLOR : new Color(230, 126, 34);
-        UIUtils.PulsingCardPanel card = new UIUtils.PulsingCardPanel(pulseColor);
-        card.setLayout(new BorderLayout());
-        card.setMaximumSize(new Dimension(800, 160));
-        card.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        
-        JLabel lblDetails = new JLabel("<html><h3 style='margin:0;color:#c0392b;'>URGENT: " + urgency + "</h3> request for <b style='font-size:16px;'>" + group + "</b> in " + city + " <br><br>Patient / Hospital: " + patient + "</html>");
-        lblDetails.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        lblDetails.setForeground(UIUtils.TEXT_DARK);
-        card.add(lblDetails, BorderLayout.CENTER);
-        
-        JButton btnAction = new UIUtils.RoundedButton("Respond Now", UIUtils.PRIMARY_COLOR, UIUtils.PRIMARY_DARK);
-        btnAction.setPreferredSize(new Dimension(150, 40));
-        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        btnPanel.setOpaque(false);
-        btnPanel.add(btnAction);
-        
-        card.add(btnPanel, BorderLayout.EAST);
-        return card;
     }
 }
